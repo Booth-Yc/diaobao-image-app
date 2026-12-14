@@ -21,8 +21,11 @@
 | `hangzhale-image-edit.sh` | 参考图编辑脚本（multipart 上传图片） |
 
 - **界面层**：AppleScriptObjC，用 `NSWindow` / `NSTextField` / `NSImageView` 搭原生 UI
-- **调用层**：zsh 脚本 + Python 标准库 `urllib` 发 HTTP 请求，处理 base64 与 URL 两种图片返回
+- **shell 层**：zsh 薄封装，只做参数解析与输入校验
+- **调用层**：`image_client.py`，Python 标准库 `urllib` 发请求，带指数退避重试、超时、分层错误处理、原子写入，处理 base64 与 URL 两种返回
 - **集成层**：AppleScript 调用 shell 脚本，解析输出、自动打开结果
+
+> 工程化说明：网络逻辑从 shell heredoc 抽成独立可测试模块，13 个单元测试用 mock 拦截 HTTP，无需真实密钥即可验证全部路径。设计细节见 `ARCHITECTURE.md`。
 
 ## 安全设计（重要）
 
@@ -52,11 +55,17 @@ export HANGZHALE_API_KEY="你的密钥"
 ./hangzhale-image-edit.sh ~/Pictures/photo.png "把背景换成蓝天"
 
 # 4. macOS 应用
-# 用 osacompile 编译 main.applescript 为 .app，并把两个 .sh 放进
-# Contents/Resources/ 目录（源码中路径已按应用包位置动态解析）
+# 用 osacompile 编译 main.applescript 为 .app，并把两个 .sh 和 image_client.py
+# 一起放进 Contents/Resources/ 目录（源码中路径已按应用包位置动态解析）
 ```
 
 生成的图片保存在 `~/Pictures/HangzhaleImage/`。
+
+**测试**（无需密钥和网络）：
+```bash
+python3 -m unittest discover -s tests -v   # 13 个单元测试，mock HTTP
+zsh -n hangzhale-image.sh                   # shell 语法检查
+```
 
 ## 这个作品说明了什么
 
