@@ -17,4 +17,4 @@ jobs:
       - name: 运行单元测试（mock HTTP，无需密钥）
         run: python -m unittest discover -s tests -v
       - name: shell 脚本语法检查
-        run: zsh -n hangzhale-image.sh && zsh -n hangzhale-image-edit.sh
+        run: bash -n hangzhale-image.sh && bash -n hangzhale-image-edit.sh
